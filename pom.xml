@@ -12,7 +12,7 @@
 
     <groupId>com.ejctecco</groupId>
     <artifactId>finance-tracker-api</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.1.0</version>
     <name>finance-tracker-api</name>
     <description>Personal finance tracker REST API</description>
 
