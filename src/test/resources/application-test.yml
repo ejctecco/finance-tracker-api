@@ -1,0 +1,7 @@
+# Test-only values. This secret is NOT used anywhere outside the test suite.
+jwt:
+  secret: test-only-secret-key-0123456789-abcdefghijklmnopqrstuvwxyz
+  expiration-minutes: 60
+
+cors:
+  allowed-origins: http://localhost:3000
