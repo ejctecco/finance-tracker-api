@@ -94,6 +94,22 @@ class AuthIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void loginWithMultibytePasswordOver72BytesIs401NotServerError() throws Exception {
+        register("l@example.com", "secret-pass-1").andExpect(status().isCreated());
+        login("l@example.com", "ñ".repeat(40)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void registerRejectsMultibytePasswordOver72Bytes() throws Exception {
+        // 40 chars but 80 bytes in UTF-8
+        register("m@example.com", "ñ".repeat(40))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[?(@.field=='password')]").isNotEmpty());
+        // 36 chars = exactly 72 bytes
+        register("m@example.com", "ñ".repeat(36)).andExpect(status().isCreated());
+    }
+
+    @Test
     void registerRejectsEmptyFields() throws Exception {
         postJson("/api/auth/register", Map.<String, Object>of("email", "", "password", ""))
                 .andExpect(status().isBadRequest())
