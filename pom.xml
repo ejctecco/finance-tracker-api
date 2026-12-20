@@ -21,6 +21,8 @@
         <maven.compiler.release>21</maven.compiler.release>
         <jjwt.version>0.12.7</jjwt.version>
         <springdoc.version>2.8.17</springdoc.version>
+        <!-- extra JVM args for tests; set by the jdk25+ profile below -->
+        <test.jvm.args></test.jvm.args>
     </properties>
 
     <dependencies>
@@ -117,20 +119,14 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
-                    <includes>
-                        <include>**/*Test.java</include>
-                    </includes>
-                    <argLine>-Dnet.bytebuddy.experimental=true</argLine>
+                    <argLine>${test.jvm.args}</argLine>
                 </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <configuration>
-                    <includes>
-                        <include>**/*IT.java</include>
-                    </includes>
-                    <argLine>-Dnet.bytebuddy.experimental=true</argLine>
+                    <argLine>${test.jvm.args}</argLine>
                 </configuration>
                 <executions>
                     <execution>
@@ -143,4 +139,17 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <!-- Mockito/ByteBuddy need this flag to instrument classes of JDK 25+ -->
+            <id>bytebuddy-experimental</id>
+            <activation>
+                <jdk>[25,)</jdk>
+            </activation>
+            <properties>
+                <test.jvm.args>-Dnet.bytebuddy.experimental=true</test.jvm.args>
+            </properties>
+        </profile>
+    </profiles>
 </project>
