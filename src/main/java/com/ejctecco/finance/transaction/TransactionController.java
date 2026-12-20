@@ -5,6 +5,7 @@ import com.ejctecco.finance.transaction.dto.CreateTransactionRequest;
 import com.ejctecco.finance.transaction.dto.CreateTransferRequest;
 import com.ejctecco.finance.transaction.dto.TransactionResponse;
 import com.ejctecco.finance.transaction.dto.UpdateTransactionRequest;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -46,11 +47,13 @@ public class TransactionController {
     }
 
     @PutMapping("/api/transactions/{id}")
+    @ApiResponse(responseCode = "409", description = "The transaction was modified concurrently; retry")
     public TransactionResponse update(@PathVariable Long id, @Valid @RequestBody UpdateTransactionRequest request) {
         return mapper.toResponse(service.update(CurrentUser.userId(), id, request));
     }
 
     @DeleteMapping("/api/transactions/{id}")
+    @ApiResponse(responseCode = "409", description = "The transaction was modified concurrently; retry")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         service.delete(CurrentUser.userId(), id);
