@@ -1,4 +1,8 @@
 spring:
+  jackson:
+    generator:
+      # never emit scientific notation (1E+2) for amounts
+      write-bigdecimal-as-plain: true
   application:
     name: finance-tracker-api
   autoconfigure:

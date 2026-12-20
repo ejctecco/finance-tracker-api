@@ -1,5 +1,6 @@
 package com.ejctecco.finance.transaction;
 
+import com.ejctecco.finance.common.web.Money;
 import com.ejctecco.finance.transaction.dto.TransactionResponse;
 import org.springframework.stereotype.Component;
 
@@ -15,7 +16,7 @@ public class TransactionMapper {
                 t.getDestinationAccount() == null ? null : t.getDestinationAccount().getId(),
                 t.getCategory() == null ? null : t.getCategory().getId(),
                 t.getCategory() == null ? null : t.getCategory().getName(),
-                t.getAmount(),
+                Money.scale(t.getAmount()),
                 t.getDate(),
                 t.getDescription(),
                 t.getCreatedAt());

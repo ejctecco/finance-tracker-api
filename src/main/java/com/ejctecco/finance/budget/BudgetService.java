@@ -68,7 +68,7 @@ public class BudgetService {
         Map<Long, BigDecimal> spent = spentByCategory(userId, ym);
         return budgets.stream()
                 .map(b -> new BudgetView(b, names.get(b.getCategoryId()),
-                        spent.getOrDefault(b.getCategoryId(), BigDecimal.ZERO)))
+                        spent.getOrDefault(b.getCategoryId(), BigDecimal.ZERO.setScale(2))))
                 .toList();
     }
 
@@ -98,7 +98,7 @@ public class BudgetService {
     }
 
     private BigDecimal spentFor(Long userId, Long categoryId, YearMonth ym) {
-        return spentByCategory(userId, ym).getOrDefault(categoryId, BigDecimal.ZERO);
+        return spentByCategory(userId, ym).getOrDefault(categoryId, BigDecimal.ZERO.setScale(2));
     }
 
     /** One grouped query: total EXPENSE per category for the user in the month. */
