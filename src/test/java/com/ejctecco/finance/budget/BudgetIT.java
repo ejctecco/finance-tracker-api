@@ -113,7 +113,7 @@ class BudgetIT extends AbstractIntegrationTest {
         hGet(u, "/api/budgets?month=2026-03")
                 .andExpect(jsonPath("$[0].remaining", is(-50.00)))
                 .andExpect(jsonPath("$[0].percentUsed", is(150.00)))
-                .andExpect(jsonPath("$[1].spent", is(0)))
+                .andExpect(jsonPath("$[1].spent", is(0.00)))
                 .andExpect(jsonPath("$[1].remaining", is(100.00)))
                 .andExpect(jsonPath("$[1].percentUsed", is(0.00)));
     }
