@@ -5,6 +5,9 @@ import jakarta.validation.ConstraintViolationException;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -41,6 +44,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ProblemDetail> conflict(ConflictException e, HttpServletRequest req) {
         return respond(HttpStatus.CONFLICT, e.getMessage(), req);
+    }
+
+    @ExceptionHandler({OptimisticLockingFailureException.class, PessimisticLockingFailureException.class})
+    public ResponseEntity<ProblemDetail> concurrentModification(Exception e, HttpServletRequest req) {
+        log.warn("Concurrency conflict on {} {}: {}", req.getMethod(), req.getRequestURI(), e.getClass().getSimpleName());
+        return respond(HttpStatus.CONFLICT, "Concurrent modification, please retry", req);
+    }
+
+    /** Fallback for integrity violations that no service translated; never leaks constraint details. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ProblemDetail> dataIntegrity(DataIntegrityViolationException e, HttpServletRequest req) {
+        log.warn("Data integrity violation on {} {}", req.getMethod(), req.getRequestURI(), e);
+        return respond(HttpStatus.CONFLICT, "The request conflicts with the current state of the data", req);
     }
 
     @ExceptionHandler(BusinessRuleException.class)

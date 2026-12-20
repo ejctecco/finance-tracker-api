@@ -65,6 +65,21 @@ class GlobalExceptionHandlerIT extends AbstractIntegrationTest {
             throw new IllegalStateException("secret internal detail");
         }
 
+        @GetMapping("/test-errors/optimistic")
+        void optimistic() {
+            throw new org.springframework.orm.ObjectOptimisticLockingFailureException(Object.class, 1L);
+        }
+
+        @GetMapping("/test-errors/pessimistic")
+        void pessimistic() {
+            throw new org.springframework.dao.CannotAcquireLockException("lock detail");
+        }
+
+        @GetMapping("/test-errors/integrity")
+        void integrity() {
+            throw new org.springframework.dao.DataIntegrityViolationException("constraint ux_secret_name");
+        }
+
         @GetMapping("/test-errors/typed")
         void typed(@RequestParam Long id) {
         }
@@ -132,6 +147,26 @@ class GlobalExceptionHandlerIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.status").value(422));
         mockMvc.perform(get("/test-errors/bad").header(HttpHeaders.AUTHORIZATION, auth))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void lockingFailuresMapTo409() throws Exception {
+        String auth = auth();
+        for (String path : new String[] {"/test-errors/optimistic", "/test-errors/pessimistic"}) {
+            mockMvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, auth))
+                    .andExpect(status().isConflict())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                    .andExpect(jsonPath("$.detail").value("Concurrent modification, please retry"));
+        }
+    }
+
+    @Test
+    void untranslatedIntegrityViolationIs409WithoutInternalDetails() throws Exception {
+        mockMvc.perform(get("/test-errors/integrity").header(HttpHeaders.AUTHORIZATION, auth()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("ux_secret_name"))));
     }
 
     @Test

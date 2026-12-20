@@ -21,6 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class BudgetService {
 
+    private static final String UNIQUE_CONSTRAINT = "ux_budgets_user_category_month";
+
     private final BudgetRepository repository;
     private final CategoryService categoryService;
     private final JdbcClient jdbc;
@@ -46,7 +48,10 @@ public class BudgetService {
         try {
             saved = repository.saveAndFlush(new Budget(userId, categoryId, first, amount));
         } catch (DataIntegrityViolationException e) {
-            throw duplicate();
+            if (isUniqueViolation(e)) {
+                throw duplicate();
+            }
+            throw e; // e.g. FK violation: handled by the global fallback (409, no internal details)
         }
         return new BudgetView(saved, category.getName(), spentFor(userId, categoryId, ym));
     }
@@ -114,6 +119,18 @@ public class BudgetService {
                 })
                 .list();
         return result;
+    }
+
+    /** True when the root cause is a violation of the budgets unique constraint. */
+    static boolean isUniqueViolation(DataIntegrityViolationException e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof org.hibernate.exception.ConstraintViolationException cve
+                    && cve.getConstraintName() != null
+                    && cve.getConstraintName().toLowerCase(java.util.Locale.ROOT).contains(UNIQUE_CONSTRAINT)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static ConflictException duplicate() {
