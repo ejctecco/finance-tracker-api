@@ -21,6 +21,14 @@ class OpenApiIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void authEndpointsHaveNoSecurityRequirementWhileOthersInheritTheGlobalOne() throws Exception {
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(jsonPath("$.paths['/api/auth/register'].post.security").isEmpty())
+                .andExpect(jsonPath("$.paths['/api/auth/login'].post.security").isEmpty())
+                .andExpect(jsonPath("$.paths['/api/accounts'].get.security").doesNotExist());
+    }
+
+    @Test
     void apiDocsListAllFeatureEndpoints() throws Exception {
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(jsonPath("$.paths['/api/auth/register']").exists())
