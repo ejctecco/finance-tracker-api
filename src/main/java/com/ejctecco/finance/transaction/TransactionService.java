@@ -167,7 +167,10 @@ public class TransactionService {
     private void applyNet(Map<Long, Account> locked, List<BalanceEffect> add, List<BalanceEffect> subtract) {
         Map<Long, BigDecimal> net = new TreeMap<>();
         add.forEach(e -> net.merge(e.account().getId(), e.delta(), BigDecimal::add));
-        subtract.forEach(e -> net.merge(e.account().getId(), e.delta().negate(), BigDecimal::add));
+        subtract.forEach(e -> {
+            BalanceEffect negated = e.negated();
+            net.merge(negated.account().getId(), negated.delta(), BigDecimal::add);
+        });
         Map<Account, BigDecimal> deltas = new LinkedHashMap<>();
         net.forEach((accountId, delta) -> {
             if (delta.signum() != 0) {

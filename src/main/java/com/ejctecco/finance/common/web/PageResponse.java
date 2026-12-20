@@ -11,8 +11,4 @@ public record PageResponse<T>(List<T> content, int page, int size, long totalEle
                 page.getContent().stream().map(mapper).toList(),
                 page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages());
     }
-
-    public static <T> PageResponse<T> from(Page<T> page) {
-        return from(page, Function.identity());
-    }
 }

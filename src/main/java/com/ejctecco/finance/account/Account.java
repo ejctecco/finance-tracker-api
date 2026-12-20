@@ -94,10 +94,6 @@ public class Account {
         this.balance = balance;
     }
 
-    public Long getVersion() {
-        return version;
-    }
-
     public Instant getCreatedAt() {
         return createdAt;
     }
