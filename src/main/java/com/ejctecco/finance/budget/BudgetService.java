@@ -6,6 +6,7 @@ import com.ejctecco.finance.category.CategoryType;
 import com.ejctecco.finance.common.error.BadRequestException;
 import com.ejctecco.finance.common.error.ConflictException;
 import com.ejctecco.finance.common.error.NotFoundException;
+import com.ejctecco.finance.common.web.YearMonthParam;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -35,7 +36,7 @@ public class BudgetService {
 
     @Transactional
     public BudgetView create(Long userId, Long categoryId, String month, BigDecimal amount) {
-        YearMonth ym = BudgetMonth.parse(month);
+        YearMonth ym = YearMonthParam.parse("month", month);
         Category category = categoryService.getOwned(categoryId, userId);
         if (category.getType() != CategoryType.EXPENSE) {
             throw new BadRequestException("Budgets can only be set on EXPENSE categories");
@@ -58,7 +59,7 @@ public class BudgetService {
 
     @Transactional(readOnly = true)
     public List<BudgetView> list(Long userId, String month) {
-        YearMonth ym = BudgetMonth.parse(month);
+        YearMonth ym = YearMonthParam.parse("month", month);
         List<Budget> budgets = repository.findAllByUserIdAndBudgetMonthOrderByIdAsc(userId, ym.atDay(1));
         if (budgets.isEmpty()) {
             return List.of();
